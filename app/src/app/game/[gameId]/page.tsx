@@ -26,15 +26,9 @@ export default function GamePage() {
   const { pool } = usePredictionPool(gameId);
 
   const [lastCaptured, setLastCaptured] = useState<number | null>(null);
+  const endGameFiredRef = React.useRef(false);
 
-  // Redirect to results when game finishes
-  useEffect(() => {
-    if (gameState?.status === "finished") {
-      router.push(`/results/${gameId}`);
-    }
-  }, [gameState?.status, gameId, router]);
-
-  // Determine which player we are
+  // Determine which player we are (must be before callbacks that reference playerNum)
   const playerNum = useMemo(() => {
     if (!publicKey || !gameState) return null;
     const myKey = publicKey.toBase58();
@@ -44,6 +38,26 @@ export default function GamePage() {
   }, [publicKey, gameState]);
 
   const isMyTurn = playerNum !== null && gameState?.currentTurn === playerNum;
+
+  // Reset endGame guard when gameId changes
+  useEffect(() => {
+    endGameFiredRef.current = false;
+  }, [gameId]);
+
+  // Handle timer expiry — call endGame on-chain
+  const handleTimerExpire = useCallback(async () => {
+    if (endGameFiredRef.current || !playerNum) return;
+    endGameFiredRef.current = true;
+    const entityPda = new PublicKey(gameId);
+    await endGame(entityPda);
+  }, [gameId, playerNum, endGame]);
+
+  // Redirect to results when game finishes
+  useEffect(() => {
+    if (gameState?.status === "finished") {
+      router.push(`/results/${gameId}`);
+    }
+  }, [gameState?.status, gameId, router]);
 
   // Compute remaining time
   const timerInfo = useMemo(() => {
@@ -230,6 +244,7 @@ export default function GamePage() {
               totalSeconds={timerInfo.total}
               remainingSeconds={timerInfo.remaining}
               isRunning={timerInfo.running}
+              onExpire={handleTimerExpire}
             />
             <GameScore
               label="P2 Territory"

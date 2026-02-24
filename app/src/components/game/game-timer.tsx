@@ -7,17 +7,23 @@ interface GameTimerProps {
   totalSeconds: number;
   remainingSeconds: number;
   isRunning: boolean;
+  onExpire?: () => void;
 }
 
 export function GameTimer({
   totalSeconds,
   remainingSeconds: initialRemaining,
   isRunning,
+  onExpire,
 }: GameTimerProps) {
   const [remaining, setRemaining] = useState(initialRemaining);
+  const expireFiredRef = React.useRef(false);
 
   useEffect(() => {
     setRemaining(initialRemaining);
+    if (initialRemaining > 0) {
+      expireFiredRef.current = false;
+    }
   }, [initialRemaining]);
 
   useEffect(() => {
@@ -35,6 +41,14 @@ export function GameTimer({
 
     return () => clearInterval(interval);
   }, [isRunning, remaining]);
+
+  // Fire onExpire callback once when timer reaches 0
+  useEffect(() => {
+    if (remaining <= 0 && isRunning && onExpire && !expireFiredRef.current) {
+      expireFiredRef.current = true;
+      onExpire();
+    }
+  }, [remaining, isRunning, onExpire]);
 
   const minutes = Math.floor(remaining / 60);
   const seconds = remaining % 60;
