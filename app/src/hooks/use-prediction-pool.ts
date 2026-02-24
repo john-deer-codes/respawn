@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PublicKey } from "@solana/web3.js";
 import { useConnection } from "@solana/wallet-adapter-react";
-import { FindComponentPda } from "@magicblock-labs/bolt-sdk";
 import type {
   PredictionPool,
   PredictionOdds,
@@ -144,15 +143,15 @@ export function usePredictionPool(
     }
   })();
 
-  // Derive the prediction pool component PDA
+  // Derive the Anchor prediction pool PDA: seeds = ["prediction_pool", game_entity]
   const poolPda = (() => {
     if (!entityPda) return null;
     try {
-      return FindComponentPda({
-        entity: entityPda,
-        componentId: PREDICTION_PROGRAM_ID,
-        seed: PREDICTION_POOL_SEED,
-      });
+      const [pda] = PublicKey.findProgramAddressSync(
+        [Buffer.from(PREDICTION_POOL_SEED), entityPda.toBuffer()],
+        PREDICTION_PROGRAM_ID,
+      );
+      return pda;
     } catch {
       return null;
     }

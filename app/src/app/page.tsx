@@ -4,6 +4,19 @@ import React from "react";
 import { Swords, Zap, Trophy, Globe, ArrowRight } from "lucide-react";
 import { GameList } from "@/components/lobby/game-list";
 
+// Deterministic hero grid pattern (avoids SSR/CSR hydration mismatch from Math.random)
+const HERO_GRID: string[] = (() => {
+  const cells: string[] = [];
+  for (let i = 0; i < 64; i++) {
+    // Simple hash: use cell index to create a fixed pattern
+    const v = ((i * 7 + 13) * 31) % 100;
+    if (v > 70) cells.push("bg-respawn-neon/40");
+    else if (v > 55) cells.push("bg-respawn-purple/40");
+    else cells.push("bg-respawn-dark-lighter");
+  }
+  return cells;
+})();
+
 export default function HomePage() {
   return (
     <div className="flex flex-col">
@@ -47,20 +60,14 @@ export default function HomePage() {
           </a>
         </div>
 
-        {/* Mini grid preview */}
+        {/* Mini grid preview (deterministic pattern to avoid hydration mismatch) */}
         <div className="mt-16 grid grid-cols-8 gap-1 opacity-30">
-          {Array.from({ length: 64 }).map((_, i) => {
-            const rand = Math.random();
-            let bg = "bg-respawn-dark-lighter";
-            if (rand > 0.7) bg = "bg-respawn-neon/40";
-            else if (rand > 0.55) bg = "bg-respawn-purple/40";
-            return (
-              <div
-                key={i}
-                className={`w-3 h-3 sm:w-4 sm:h-4 rounded-sm ${bg}`}
-              />
-            );
-          })}
+          {HERO_GRID.map((bg, i) => (
+            <div
+              key={i}
+              className={`w-3 h-3 sm:w-4 sm:h-4 rounded-sm ${bg}`}
+            />
+          ))}
         </div>
       </section>
 
@@ -145,11 +152,11 @@ export default function HomePage() {
           </h3>
           <p className="text-respawn-muted text-sm max-w-md mx-auto mb-6">
             Watch live games and stake on the outcome. Predict the winner and
-            earn a share of the prediction pool.
+            earn a share of the pari-mutuel prediction pool.
           </p>
-          <button className="btn-purple-outline text-sm" disabled>
-            Coming Soon
-          </button>
+          <a href="#games" className="btn-purple-outline text-sm inline-flex items-center gap-2">
+            Browse Games <ArrowRight className="w-4 h-4" />
+          </a>
         </div>
       </section>
     </div>

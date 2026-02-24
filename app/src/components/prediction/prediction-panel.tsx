@@ -77,8 +77,9 @@ export function PredictionPanel({ gameId, pool }: PredictionPanelProps) {
         [Buffer.from(PREDICTION_POOL_SEED), gameEntity.toBuffer()],
         PREDICTION_PROGRAM_ID,
       );
+      // Prediction PDA seeds: ["prediction", pool_pda, predictor] (matches Rust)
       const [predictionPda] = PublicKey.findProgramAddressSync(
-        [Buffer.from(PREDICTION_SEED), gameEntity.toBuffer(), publicKey.toBuffer()],
+        [Buffer.from(PREDICTION_SEED), poolPda.toBuffer(), publicKey.toBuffer()],
         PREDICTION_PROGRAM_ID,
       );
 
@@ -212,6 +213,12 @@ export function PredictionPanel({ gameId, pool }: PredictionPanelProps) {
           {predicting ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Predict P2"}
         </button>
       </div>
+
+      {!publicKey && (
+        <p className="text-xs text-respawn-muted text-center mt-3">
+          Connect wallet to place predictions
+        </p>
+      )}
 
       {pool.resolved && (
         <div className="mt-4 pt-3 border-t border-respawn-dark-border text-center">

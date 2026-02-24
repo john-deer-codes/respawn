@@ -8,7 +8,7 @@ import { GameBoard } from "@/components/game/game-board";
 import { GameTimer } from "@/components/game/game-timer";
 import { GameScore } from "@/components/game/game-score";
 import { PredictionPanel } from "@/components/prediction/prediction-panel";
-import { Crown, User, Radio, Loader2 } from "lucide-react";
+import { Crown, User, Radio, Loader2, Eye } from "lucide-react";
 import { useGameState } from "@/hooks/use-game-state";
 import { useGameActions } from "@/hooks/use-game-actions";
 import { usePredictionPool } from "@/hooks/use-prediction-pool";
@@ -155,9 +155,19 @@ export default function GamePage() {
         <span className="text-respawn-muted text-sm font-mono">
           Game #{gameId.slice(0, 8)}...
         </span>
-        {playerNum && (
+        {playerNum ? (
           <span className="text-xs text-respawn-neon">
             You are Player {playerNum}
+          </span>
+        ) : publicKey ? (
+          <span className="text-xs text-respawn-muted flex items-center gap-1">
+            <Eye className="w-3 h-3" />
+            Spectating
+          </span>
+        ) : (
+          <span className="text-xs text-respawn-muted flex items-center gap-1">
+            <Eye className="w-3 h-3" />
+            Spectating &middot; Connect wallet to play
           </span>
         )}
       </div>

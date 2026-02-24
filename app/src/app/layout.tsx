@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { SolanaProvider } from "@/providers/solana-provider";
+import { NavWallet } from "@/components/nav-wallet";
+import { ErrorBoundary } from "@/components/error-boundary";
 import "./globals.css";
 
 const inter = Inter({
@@ -86,14 +88,16 @@ export default function RootLayout({
                   </a>
                 </div>
 
-                {/* Wallet button placeholder -- WalletMultiButton renders here */}
-                <div id="wallet-button" />
+                {/* Wallet connect button */}
+                <NavWallet />
               </div>
             </div>
           </nav>
 
           {/* Main content */}
-          <main className="pt-16 min-h-screen">{children}</main>
+          <main className="pt-16 min-h-screen">
+            <ErrorBoundary>{children}</ErrorBoundary>
+          </main>
 
           {/* Footer */}
           <footer className="border-t border-respawn-dark-border py-8">
