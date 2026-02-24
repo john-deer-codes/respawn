@@ -1,0 +1,27 @@
+[package]
+name = "end-game"
+version = "0.1.0"
+description = "RESPAWN - End game system"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "end_game"
+
+[features]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+cpi = ["no-entrypoint"]
+default = []
+idl-build = ["anchor-lang/idl-build"]
+anchor-debug = ["anchor-lang/anchor-debug"]
+custom-heap = []
+custom-panic = []
+
+[dependencies]
+bolt-lang.workspace = true
+anchor-lang.workspace = true
+grid-state.workspace = true
+player-state.workspace = true
+game-config.workspace = true

@@ -1,0 +1,24 @@
+[package]
+name = "game-config"
+version = "0.1.0"
+description = "RESPAWN - Game config component"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "game_config"
+
+[features]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+cpi = ["no-entrypoint"]
+default = []
+idl-build = ["anchor-lang/idl-build"]
+anchor-debug = ["anchor-lang/anchor-debug"]
+custom-heap = []
+custom-panic = []
+
+[dependencies]
+bolt-lang.workspace = true
+anchor-lang.workspace = true

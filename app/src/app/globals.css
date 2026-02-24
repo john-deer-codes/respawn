@@ -1,0 +1,177 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --neon-green: #39ff14;
+    --solana-purple: #9945ff;
+    --dark-bg: #0a0a0a;
+    --dark-card: #151515;
+    --dark-border: #1e1e1e;
+  }
+
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-respawn-dark text-white antialiased;
+    background-image:
+      linear-gradient(rgba(57, 255, 20, 0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(57, 255, 20, 0.02) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  ::selection {
+    background-color: rgba(57, 255, 20, 0.3);
+    color: white;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #0a0a0a;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #1e1e1e;
+    border-radius: 3px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #39ff1440;
+  }
+}
+
+@layer components {
+  /* Neon button styles */
+  .btn-neon {
+    @apply relative px-6 py-3 font-semibold text-respawn-dark bg-respawn-neon
+           rounded-lg transition-all duration-200
+           hover:shadow-neon-lg hover:scale-[1.02]
+           active:scale-[0.98] active:shadow-neon;
+  }
+
+  .btn-neon-outline {
+    @apply relative px-6 py-3 font-semibold text-respawn-neon
+           border border-respawn-neon rounded-lg transition-all duration-200
+           hover:bg-respawn-neon/10 hover:shadow-neon
+           active:scale-[0.98];
+  }
+
+  .btn-purple {
+    @apply relative px-6 py-3 font-semibold text-white bg-respawn-purple
+           rounded-lg transition-all duration-200
+           hover:shadow-purple-lg hover:scale-[1.02]
+           active:scale-[0.98] active:shadow-purple;
+  }
+
+  .btn-purple-outline {
+    @apply relative px-6 py-3 font-semibold text-respawn-purple
+           border border-respawn-purple rounded-lg transition-all duration-200
+           hover:bg-respawn-purple/10 hover:shadow-purple
+           active:scale-[0.98];
+  }
+
+  /* Card styles */
+  .card-dark {
+    @apply bg-respawn-dark-card border border-respawn-dark-border
+           rounded-xl p-6 transition-all duration-200;
+  }
+
+  .card-dark-hover {
+    @apply card-dark hover:border-respawn-neon/30 hover:shadow-neon;
+  }
+
+  /* Game grid cell */
+  .cell-base {
+    @apply aspect-square rounded-sm border border-respawn-dark-border/50
+           transition-all duration-150 cursor-pointer
+           hover:border-white/20 hover:scale-105;
+  }
+
+  .cell-empty {
+    @apply cell-base bg-respawn-dark-lighter;
+  }
+
+  .cell-p1 {
+    @apply cell-base bg-respawn-neon/80 border-respawn-neon/40
+           shadow-[inset_0_0_8px_rgba(57,255,20,0.3)];
+  }
+
+  .cell-p2 {
+    @apply cell-base bg-respawn-purple/80 border-respawn-purple/40
+           shadow-[inset_0_0_8px_rgba(153,69,255,0.3)];
+  }
+
+  .cell-captured {
+    @apply animate-pulse-capture;
+  }
+
+  /* Glow text */
+  .text-glow-neon {
+    text-shadow: 0 0 10px rgba(57, 255, 20, 0.5), 0 0 20px rgba(57, 255, 20, 0.3);
+  }
+
+  .text-glow-purple {
+    text-shadow: 0 0 10px rgba(153, 69, 255, 0.5), 0 0 20px rgba(153, 69, 255, 0.3);
+  }
+
+  /* Input styles */
+  .input-dark {
+    @apply w-full bg-respawn-dark border border-respawn-dark-border
+           rounded-lg px-4 py-3 text-white placeholder-respawn-muted
+           focus:outline-none focus:border-respawn-neon/50 focus:shadow-neon
+           transition-all duration-200;
+  }
+
+  /* Scanline overlay effect */
+  .scanline-overlay {
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 0, 0, 0.03) 2px,
+      rgba(0, 0, 0, 0.03) 4px
+    );
+    pointer-events: none;
+  }
+
+  /* Tag / badge */
+  .badge-neon {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs
+           font-medium bg-respawn-neon/10 text-respawn-neon border border-respawn-neon/20;
+  }
+
+  .badge-purple {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs
+           font-medium bg-respawn-purple/10 text-respawn-purple border border-respawn-purple/20;
+  }
+
+  .badge-danger {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs
+           font-medium bg-respawn-danger/10 text-respawn-danger border border-respawn-danger/20;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .gradient-neon {
+    @apply bg-gradient-to-r from-respawn-neon to-emerald-400;
+  }
+
+  .gradient-purple {
+    @apply bg-gradient-to-r from-respawn-purple to-violet-400;
+  }
+
+  .gradient-neon-purple {
+    @apply bg-gradient-to-r from-respawn-neon via-emerald-400 to-respawn-purple;
+  }
+}

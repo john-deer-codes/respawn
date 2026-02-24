@@ -1,0 +1,23 @@
+[workspace]
+members = [
+    "programs-ecs/components/*",
+    "programs-ecs/systems/*"
+]
+resolver = "2"
+
+[workspace.dependencies]
+grid-state = { path = "programs-ecs/components/grid-state", features = ["cpi"] }
+player-state = { path = "programs-ecs/components/player-state", features = ["cpi"] }
+game-config = { path = "programs-ecs/components/game-config", features = ["cpi"] }
+bolt-lang = "0.1.11"
+anchor-lang = "0.30.1"
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+
+[profile.release.build-override]
+opt-level = 3
+incremental = false
+codegen-units = 1
