@@ -39,11 +39,7 @@ export class PredictionResolver {
     this.connection = connection;
     this.crankKeypair = crankKeypair;
     this.provider = createProvider(connection, crankKeypair);
-    this.program = new Program(
-      PREDICTIONS_IDL,
-      PREDICTIONS_PROGRAM_ID,
-      this.provider
-    );
+    this.program = new Program(PREDICTIONS_IDL, this.provider);
   }
 
   /**

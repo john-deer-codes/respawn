@@ -31,7 +31,7 @@ export const MAGICBLOCK_WS =
 /** Anchor prediction/wager program */
 export const PREDICTIONS_PROGRAM_ID = new PublicKey(
   process.env.PREDICTIONS_PROGRAM_ID ??
-    "RspwnPredxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    "48BoYvaU8Qy78HpUaJmnJMmEwAPtDroh1MciWLdpY2ig"
 );
 
 /** BOLT World program */
@@ -40,28 +40,31 @@ export const WORLD_PROGRAM_ID = new PublicKey(
     "WorLD15A7CrDwLcLy4fRqtaTb9fbd8o8iqiEMUDse2n"
 );
 
+/** BOLT World instance ID (set after InitializeNewWorld) */
+export const WORLD_INSTANCE_ID = process.env.WORLD_INSTANCE_ID ?? "0";
+
 /** BOLT GameConfig component */
 export const GAME_CONFIG_COMPONENT_ID = new PublicKey(
   process.env.GAME_CONFIG_COMPONENT_ID ??
-    "GameCFxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    "9gUrZhL9RAg9pDbQAyNGvQ1S2wG4KBH5Ezk7jKuvzWxP"
 );
 
 /** BOLT GridState component */
 export const GRID_STATE_COMPONENT_ID = new PublicKey(
   process.env.GRID_STATE_COMPONENT_ID ??
-    "GridSTxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    "6jQ9kg1QNPnJtLk2mtvJ7epDK73XSmZxkCC6PTrzLu43"
 );
 
 /** BOLT PlayerState component */
 export const PLAYER_STATE_COMPONENT_ID = new PublicKey(
   process.env.PLAYER_STATE_COMPONENT_ID ??
-    "PLaySTxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    "AYqBLushrT81JRaLT2w965aT9TBQmkEhWjQPLLKN6UKq"
 );
 
 /** BOLT end_game system */
 export const END_GAME_SYSTEM_ID = new PublicKey(
   process.env.END_GAME_SYSTEM_ID ??
-    "EndGMxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    "AWMriDEw4GykJLEpxTk92j9PLLYN7XRuxukLfBRDSz2Y"
 );
 
 // ---------------------------------------------------------------------------
@@ -144,7 +147,10 @@ export function createProvider(
  * Only includes the instructions the crank needs to invoke.
  * In a real build you would import the generated IDL JSON.
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const PREDICTIONS_IDL: any = {
+  address: PREDICTIONS_PROGRAM_ID.toBase58(),
+  metadata: { name: "respawn_predictions", version: "0.1.0", spec: "0.1.0" },
   version: "0.1.0",
   name: "respawn_predictions",
   instructions: [
