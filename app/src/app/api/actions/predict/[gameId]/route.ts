@@ -33,8 +33,8 @@ export const GET = async (
       const gameEntity = new PublicKey(gameId);
       const pool = await fetchPool(gameEntity);
       if (pool) {
-        p1Total = (Number(pool.totalStakedPlayer1) / LAMPORTS_PER_SOL).toFixed(2);
-        p2Total = (Number(pool.totalStakedPlayer2) / LAMPORTS_PER_SOL).toFixed(2);
+        p1Total = (Number(pool.totalStakedP1) / LAMPORTS_PER_SOL).toFixed(2);
+        p2Total = (Number(pool.totalStakedP2) / LAMPORTS_PER_SOL).toFixed(2);
       }
     } catch {
       // Fall back to defaults

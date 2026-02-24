@@ -32,7 +32,7 @@ export const GET = async (
 
       const pool = await fetchPool(gameEntity);
       if (pool) {
-        const totalStaked = Number(pool.totalStakedPlayer1) + Number(pool.totalStakedPlayer2);
+        const totalStaked = Number(pool.totalStakedP1) + Number(pool.totalStakedP2);
         totalPredictionPool = (totalStaked / LAMPORTS_PER_SOL).toFixed(2);
       }
     } catch {

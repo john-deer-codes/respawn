@@ -24,6 +24,11 @@ import {
   CLAIM_CELL_SYSTEM_ID,
   END_GAME_SYSTEM_ID,
 } from "@/lib/constants";
+import {
+  buildCreateEscrowIx,
+  buildCreatePoolIx,
+  buildMatchWagerIx,
+} from "@/lib/anchor-instructions";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -129,13 +134,19 @@ export function useGameActions(): UseGameActionsReturn {
           },
         });
 
-        // 4. Build and send
+        // 4. Create escrow + prediction pool (Anchor)
+        const escrowIx = await buildCreateEscrowIx(publicKey, entityPda, wagerLamports);
+        const poolIx = await buildCreatePoolIx(publicKey, entityPda);
+
+        // 5. Build and send
         const tx = new Transaction()
           .add(addEntityResult.instruction)
           .add(initGrid.instruction)
           .add(initPlayers.instruction)
           .add(initConfig.instruction)
-          .add(initGameIx.instruction);
+          .add(initGameIx.instruction)
+          .add(escrowIx)
+          .add(poolIx);
 
         const signature = await sendTx(tx);
         console.log("[useGameActions] Game created:", entityPda.toBase58(), "tx:", signature);
@@ -169,6 +180,10 @@ export function useGameActions(): UseGameActionsReturn {
       try {
         const worldPda = getWorldPda();
 
+        // 1. Match wager on Anchor escrow
+        const matchWagerIx = await buildMatchWagerIx(publicKey, entityPda);
+
+        // 2. Join BOLT game
         const joinIx = await ApplySystem({
           authority: publicKey,
           systemId: JOIN_GAME_SYSTEM_ID,
@@ -184,7 +199,9 @@ export function useGameActions(): UseGameActionsReturn {
           ],
         });
 
-        const tx = new Transaction().add(joinIx.instruction);
+        const tx = new Transaction()
+          .add(matchWagerIx)
+          .add(joinIx.instruction);
         const signature = await sendTx(tx);
         console.log("[useGameActions] Joined game:", entityPda.toBase58(), "tx:", signature);
         return signature;

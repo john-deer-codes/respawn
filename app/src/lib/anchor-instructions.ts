@@ -51,14 +51,15 @@ export function derivePoolPda(gameEntity: PublicKey): [PublicKey, number] {
 }
 
 /**
- * Derive the prediction PDA for a predictor on a game.
+ * Derive the prediction PDA for a predictor on a pool.
+ * Seeds: ["prediction", pool_pda, predictor] (matches Rust `Prediction::SEED_PREFIX`).
  */
 export function derivePredictionPda(
-  gameEntity: PublicKey,
+  poolPda: PublicKey,
   predictor: PublicKey,
 ): [PublicKey, number] {
   return PublicKey.findProgramAddressSync(
-    [Buffer.from(PREDICTION_SEED), gameEntity.toBuffer(), predictor.toBuffer()],
+    [Buffer.from(PREDICTION_SEED), poolPda.toBuffer(), predictor.toBuffer()],
     PREDICTION_PROGRAM_ID,
   );
 }
@@ -107,7 +108,30 @@ export async function buildMatchWagerIx(
 }
 
 /**
+ * Build the create_prediction_pool instruction.
+ * Creates the pari-mutuel pool so spectators can place predictions.
+ */
+export async function buildCreatePoolIx(
+  payer: PublicKey,
+  gameEntity: PublicKey,
+): Promise<TransactionInstruction> {
+  const program = getProgram();
+  const [poolPda] = derivePoolPda(gameEntity);
+
+  return await program.methods
+    .createPredictionPool()
+    .accounts({
+      payer,
+      gameEntity,
+      pool: poolPda,
+      systemProgram: PublicKey.default,
+    })
+    .instruction();
+}
+
+/**
  * Build the place_prediction instruction.
+ * Prediction PDA seeds: ["prediction", pool_pda, predictor].
  */
 export async function buildPlacePredictionIx(
   predictor: PublicKey,
@@ -117,13 +141,12 @@ export async function buildPlacePredictionIx(
 ): Promise<TransactionInstruction> {
   const program = getProgram();
   const [poolPda] = derivePoolPda(gameEntity);
-  const [predictionPda] = derivePredictionPda(gameEntity, predictor);
+  const [predictionPda] = derivePredictionPda(poolPda, predictor);
 
   return await program.methods
     .placePrediction(predictedWinner, new BN(amount))
     .accounts({
       predictor,
-      gameEntity,
       pool: poolPda,
       prediction: predictionPda,
       systemProgram: PublicKey.default,

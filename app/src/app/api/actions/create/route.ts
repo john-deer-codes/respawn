@@ -29,7 +29,7 @@ import {
   GAME_CONFIG_COMPONENT_ID,
   INIT_GAME_SYSTEM_ID,
 } from "@/lib/constants";
-import { buildCreateEscrowIx } from "@/lib/anchor-instructions";
+import { buildCreateEscrowIx, buildCreatePoolIx } from "@/lib/anchor-instructions";
 
 const headers = createActionHeaders();
 
@@ -156,14 +156,18 @@ export const POST = async (request: Request) => {
     // 4. Create escrow (Anchor prediction program)
     const escrowIx = await buildCreateEscrowIx(account, entityPda, wagerLamports);
 
-    // 5. Assemble transaction
+    // 5. Create prediction pool so spectators can bet immediately
+    const poolIx = await buildCreatePoolIx(account, entityPda);
+
+    // 6. Assemble transaction
     const transaction = new Transaction()
       .add(addEntityResult.instruction)
       .add(initGrid.instruction)
       .add(initPlayers.instruction)
       .add(initConfig.instruction)
       .add(initGameIx.instruction)
-      .add(escrowIx);
+      .add(escrowIx)
+      .add(poolIx);
 
     transaction.feePayer = account;
     transaction.recentBlockhash = (
