@@ -1,10 +1,19 @@
 "use client";
 
 import React from "react";
-import { Swords, Clock, Coins, Users, ArrowRight } from "lucide-react";
+import {
+  Swords,
+  Clock,
+  Coins,
+  Users,
+  ArrowRight,
+  Loader2,
+  AlertCircle,
+  RefreshCw,
+} from "lucide-react";
 import type { GameListItem } from "@/lib/types";
-
-// TODO: Fetch active games from on-chain via getProgramAccounts filtering on GameConfig component
+import { formatGameId } from "@/lib/game-logic";
+import { useGameList } from "@/hooks/use-game-list";
 
 function statusBadge(status: GameListItem["status"]) {
   switch (status) {
@@ -30,7 +39,32 @@ function formatTimeLimit(seconds: number): string {
 }
 
 export function GameList() {
-  const games: GameListItem[] = [];
+  const { games, loading, error, refresh } = useGameList();
+
+  if (loading) {
+    return (
+      <div className="card-dark text-center py-12">
+        <Loader2 className="w-8 h-8 text-respawn-neon mx-auto mb-3 animate-spin" />
+        <p className="text-respawn-muted text-sm">Loading games...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="card-dark text-center py-12">
+        <AlertCircle className="w-8 h-8 text-respawn-danger mx-auto mb-3" />
+        <p className="text-respawn-danger text-sm mb-4">{error}</p>
+        <button
+          onClick={refresh}
+          className="btn-neon-outline text-sm inline-flex items-center gap-2"
+        >
+          <RefreshCw className="w-4 h-4" />
+          Retry
+        </button>
+      </div>
+    );
+  }
 
   if (games.length === 0) {
     return (
@@ -50,6 +84,16 @@ export function GameList() {
 
   return (
     <div className="space-y-3">
+      <div className="flex justify-end mb-2">
+        <button
+          onClick={refresh}
+          className="text-xs text-respawn-muted hover:text-respawn-neon flex items-center gap-1 transition-colors"
+        >
+          <RefreshCw className="w-3 h-3" />
+          Refresh
+        </button>
+      </div>
+
       {games.map((game) => (
         <a
           key={game.gameId}
@@ -68,7 +112,7 @@ export function GameList() {
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-sm font-semibold font-mono">
-                  #{game.gameId}
+                  #{formatGameId(game.gameId)}
                 </span>
                 {statusBadge(game.status)}
               </div>
